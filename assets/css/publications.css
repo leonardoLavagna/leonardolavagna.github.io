@@ -58,11 +58,11 @@
 .publication-card__venue {
   margin: 0 0 0.65rem;
   color: #5b656b;
-  font-size: 0.75em;
+  font-size: 0.85em;
 }
 
 .publication-card__summary {
-  font-size: 0.8em;
+  font-size: 1em;
   line-height: 1.65;
 }
 
@@ -73,7 +73,7 @@
 .publication-card__citation {
   margin: 0 0 0.65rem;
   color: #606b72;
-  font-size: 0.68em;
+  font-size: 0.8em;
   line-height: 1.65;
 }
 
@@ -81,7 +81,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.2rem;
-  font-size: 0.76em;
+  font-size: 0.9em;
   font-weight: 600;
 }
 
