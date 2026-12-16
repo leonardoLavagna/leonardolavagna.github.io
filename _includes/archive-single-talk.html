@@ -1,42 +1,38 @@
-{% include base_path %}
+{% capture talk_url %}{% include research-document-url.html url=post.url %}{% endcapture %}
+{% assign talk_title = post.title | markdownify | remove: '<p>' | remove: '</p>' %}
 
-{% if post.header.teaser %}
-  {% capture teaser %}{{ post.header.teaser }}{% endcapture %}
-{% else %}
-  {% assign teaser = site.teaser %}
-{% endif %}
+<article class="publication-card{% if post.figure.image %} publication-card--illustrated{% endif %}" itemscope itemtype="https://schema.org/CreativeWork">
+  {% if post.figure.image %}
+    <a class="publication-card__preview" href="{{ talk_url }}" aria-label="View talk: {{ post.title | strip_html | escape }}">
+      <img
+        src="{{ post.figure.thumbnail | default: post.figure.image | relative_url }}"
+        alt="{{ post.figure.alt | escape }}"
+        width="{{ post.figure.thumbnail_width | default: post.figure.width }}"
+        height="{{ post.figure.thumbnail_height | default: post.figure.height }}"
+        loading="lazy"
+        decoding="async"
+        itemprop="image"
+      >
+    </a>
+  {% endif %}
 
-{% if post.id %}
-  {% assign title = post.title | markdownify | remove: "<p>" | remove: "</p>" %}
-{% else %}
-  {% assign title = post.title %}
-{% endif %}
-
-<div class="{{ include.type | default: "list" }}__item">
-  <article class="archive__item" itemscope itemtype="http://schema.org/CreativeWork">
-    {% if include.type == "grid" and teaser %}
-      <div class="archive__item-teaser">
-        <img src=
-          {% if teaser contains "://" %}
-            "{{ teaser }}"
-          {% else %}
-            "{{ teaser | prepend: "/images/" | prepend: base_path }}"
-          {% endif %}
-          alt="">
-      </div>
-    {% endif %}
-    <h2 class="archive__item-title" itemprop="headline">
-      {% if post.link %}
-        <a href="{{ post.link }}">{{ title }}</a> <a href="{% include research-document-url.html url=post.url %}" rel="permalink"><i class="fa fa-link" aria-hidden="true" title="permalink"></i><span class="sr-only">Permalink</span></a>
-      {% else %}
-        <a href="{% include research-document-url.html url=post.url %}" rel="permalink">{{ title }}</a>
-      {% endif %}
+  <div class="publication-card__body">
+    <h2 class="publication-card__title" itemprop="headline">
+      <a href="{{ post.link | default: talk_url }}">{{ talk_title }}</a>
+      {% if post.link %}<a href="{{ talk_url }}" rel="permalink" aria-label="Talk details"><i class="fa fa-link" aria-hidden="true"></i></a>{% endif %}
     </h2>
-    {% if post.read_time %}
-      <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
+    <p class="publication-card__venue">
+      {{ post.type | escape }}{% if post.venue %} at <i>{{ post.venue | escape }}</i>{% endif %}{% if post.location %}, {{ post.location | escape }}{% endif %}
+      {% if post.date %} &middot; <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%B %d, %Y' }}</time>{% endif %}
+    </p>
+    {% if post.excerpt %}
+      <div class="publication-card__summary" itemprop="description">{{ post.excerpt | markdownify }}</div>
     {% endif %}
-    {% if post.date %}<p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {{ post.date | date: '%B %d, %Y' }}</p>{% endif %}
-    {% if post.venue %}<p class="archive__item-excerpt" itemprop="description">{{post.type}}, {{ post.venue }},  {{post.location}} {% endif %}
-    {% if post.excerpt %}<p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</p>{% endif %}
-  </article>
-</div>
+    <div class="publication-card__links">
+      <a href="{{ talk_url }}">Read more</a>
+      {% if post.materials.url %}
+        <a href="{{ post.materials.url | relative_url | escape }}">{{ post.materials.label | default: "View materials" | escape }} <span aria-hidden="true">&rarr;</span></a>
+      {% endif %}
+    </div>
+  </div>
+</article>

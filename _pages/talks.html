@@ -4,22 +4,23 @@ title: "Talks and seminars"
 permalink: /talks/
 author_profile: true
 research_section: true
+talk_archive: true
 ---
 
 {% include research-navigation.html %}
 
-A selection of talks and presentations I have given in different contexts.
+<p>A selection of talks and presentations I have given in different contexts.</p>
 
 {% if site.talkmap_link == true %}
 <p><a href="/talkmap.html">See a map of all the places I've given a talk!</a></p>
 {% endif %}
 
-{% include base_path %}
+{% assign talks_by_date = site.talks | sort: "date" | reverse %}
 
 <style>
   .talk-tools {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 160px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.85rem;
     align-items: end;
     margin: 1.5rem 0 1rem;
@@ -31,22 +32,6 @@ A selection of talks and presentations I have given in different contexts.
 
   .talk-tools > div {
     min-width: 0;
-  }
-
-  .talk-tool-title {
-    grid-column: 1 / 2;
-    grid-row: 1;
-  }
-
-  .talk-tool-year {
-    grid-column: 2 / 3;
-    grid-row: 1;
-  }
-
-  .talk-tool-clear {
-    grid-column: 1 / 2;
-    grid-row: 2;
-    justify-self: start;
   }
 
   .talk-tools label {
@@ -86,16 +71,15 @@ A selection of talks and presentations I have given in different contexts.
     margin-bottom: 1.25rem;
   }
 
+  @media (max-width: 900px) {
+    .talk-tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 700px) {
     .talk-tools {
       grid-template-columns: 1fr;
-    }
-
-    .talk-tool-title,
-    .talk-tool-year,
-    .talk-tool-clear {
-      grid-column: 1 / 2;
-      grid-row: auto;
     }
 
     .talk-tool-clear button {
@@ -104,13 +88,13 @@ A selection of talks and presentations I have given in different contexts.
   }
 </style>
 
-<div class="talk-tools" aria-label="Talk filters">
+<div class="talk-tools" role="group" aria-label="Talk filters">
   <div class="talk-tool-title">
-    <label for="talk-title-search">Search by name</label>
+    <label for="talk-title-search">Search by title</label>
     <input
       id="talk-title-search"
       type="search"
-      placeholder="e.g. quantum, QAOA, vehicle dynamics..."
+      placeholder="e.g. QAOA"
       autocomplete="off"
     >
   </div>
@@ -119,7 +103,6 @@ A selection of talks and presentations I have given in different contexts.
     <label for="talk-year-filter">Year</label>
     <select id="talk-year-filter">
       <option value="">All years</option>
-      {% assign talks_by_date = site.talks | sort: "date" | reverse %}
       {% assign seen_years = "" %}
       {% for post in talks_by_date %}
         {% assign talk_year = post.date | date: "%Y" %}
@@ -132,20 +115,52 @@ A selection of talks and presentations I have given in different contexts.
     </select>
   </div>
 
+  <div>
+    <label for="talk-type-filter">Type</label>
+    <select id="talk-type-filter">
+      <option value="">All types</option>
+      {% assign talk_types = site.talks | map: "type" | compact | uniq | sort %}
+      {% for type in talk_types %}
+        <option value="{{ type | escape }}">{{ type | escape }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div>
+    <label for="talk-location-filter">Location</label>
+    <select id="talk-location-filter">
+      <option value="">All locations</option>
+      {% assign locations = site.talks | map: "location" | compact | uniq | sort %}
+      {% for location in locations %}
+        <option value="{{ location | escape }}">{{ location | escape }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div>
+    <label for="talk-sort">Sort</label>
+    <select id="talk-sort">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="title-asc">Title A–Z</option>
+      <option value="title-desc">Title Z–A</option>
+    </select>
+  </div>
+
   <div class="talk-tool-clear">
     <button id="talk-clear-filters" type="button">Clear</button>
   </div>
 </div>
 
-<p id="talk-count" class="talk-count"></p>
+<p id="talk-count" class="talk-count" role="status"></p>
 
 <div id="talk-list">
-  {% assign talks_by_date = site.talks | sort: "date" | reverse %}
   {% for post in talks_by_date %}
     <div
       class="talk-entry js-talk"
       data-title="{{ post.title | strip_html | escape }}"
-      data-title-search="{{ post.title | strip_html | downcase | escape }}"
+      data-type="{{ post.type | escape }}"
+      data-location="{{ post.location | escape }}"
       data-date="{{ post.date | date: '%Y-%m-%d' }}"
       data-year="{{ post.date | date: '%Y' }}"
     >
@@ -158,6 +173,10 @@ A selection of talks and presentations I have given in different contexts.
   document.addEventListener("DOMContentLoaded", function () {
     const titleInput = document.getElementById("talk-title-search");
     const yearFilter = document.getElementById("talk-year-filter");
+    const typeFilter = document.getElementById("talk-type-filter");
+    const locationFilter = document.getElementById("talk-location-filter");
+    const sortSelect = document.getElementById("talk-sort");
+    const list = document.getElementById("talk-list");
     const clearButton = document.getElementById("talk-clear-filters");
     const count = document.getElementById("talk-count");
     const talks = Array.from(document.querySelectorAll(".js-talk"));
@@ -169,50 +188,53 @@ A selection of talks and presentations I have given in different contexts.
         .replace(/[\u0300-\u036f]/g, "");
     }
 
-    function applyTalkFilters() {
-      const titleQuery = normalizeText(titleInput.value.trim());
-      const selectedYear = yearFilter.value;
-
-      let visibleCount = 0;
-
-      talks.forEach(function (talk) {
-        const title = normalizeText(talk.dataset.titleSearch);
-        const year = talk.dataset.year;
-
-        const matchesTitle =
-          !titleQuery ||
-          title.includes(titleQuery);
-
-        const matchesYear =
-          !selectedYear ||
-          year === selectedYear;
-
-        const isVisible = matchesTitle && matchesYear;
-
-        talk.hidden = !isVisible;
-
-        if (isVisible) {
-          visibleCount += 1;
+    function sortTalks() {
+      const mode = sortSelect.value;
+      talks.slice().sort(function (a, b) {
+        if (mode === "title-asc" || mode === "title-desc") {
+          const order = a.dataset.title.localeCompare(b.dataset.title, "en", { sensitivity: "base" });
+          return mode === "title-asc" ? order : -order;
         }
+        const order = a.dataset.date.localeCompare(b.dataset.date);
+        return mode === "oldest" ? order : -order;
+      }).forEach(function (talk) {
+        list.appendChild(talk);
       });
+    }
 
-      if (visibleCount === 1) {
-        count.textContent = "Showing 1 talk";
-      } else {
-        count.textContent = "Showing " + visibleCount + " talks";
-      }
+    function applyTalkFilters() {
+      const query = normalizeText(titleInput.value.trim());
+      let visibleCount = 0;
+      talks.forEach(function (talk) {
+        const data = talk.dataset;
+        const matches = normalizeText(data.title).includes(query) &&
+          (!yearFilter.value || data.year === yearFilter.value) &&
+          (!typeFilter.value || data.type === typeFilter.value) &&
+          (!locationFilter.value || data.location === locationFilter.value);
+        talk.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+      count.textContent = "Showing " + visibleCount + (visibleCount === 1 ? " talk" : " talks");
     }
 
     titleInput.addEventListener("input", applyTalkFilters);
     yearFilter.addEventListener("change", applyTalkFilters);
+    typeFilter.addEventListener("change", applyTalkFilters);
+    locationFilter.addEventListener("change", applyTalkFilters);
+    sortSelect.addEventListener("change", sortTalks);
 
     clearButton.addEventListener("click", function () {
       titleInput.value = "";
       yearFilter.value = "";
+      typeFilter.value = "";
+      locationFilter.value = "";
+      sortSelect.value = "newest";
+      sortTalks();
       applyTalkFilters();
       titleInput.focus();
     });
 
+    sortTalks();
     applyTalkFilters();
   });
 </script>

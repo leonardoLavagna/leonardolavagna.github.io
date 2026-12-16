@@ -57,6 +57,20 @@ both derivatives from the same source crop and keep the dimensions, caption and
 alt text in the publication metadata in sync. Publications without a `figure`
 record still render as text entries.
 
+### Talk illustrations
+
+The talks archive uses the publication card styles and the same responsive 4:3
+frames. Each `_talks/` entry supplies a short `excerpt`, a `materials` link
+(`url` and `label`) and a `figure` with the same image, thumbnail, dimensions,
+alt text and caption fields as the publications. The talk layout inserts the
+figure after the description. Entries without an illustration still work.
+
+The original talk illustrations were generated with ImageGen. They illustrate
+the topics of the presentations. Store the uncropped WebP versions together
+in `assets/images/talks/<talk>/` as `illustration.webp` (1448 × 1086) and
+`preview.webp` (444 × 333). Use `{{ page.materials.url | relative_url }}`
+in the Markdown body to keep the notes or slides link in sync with the archive.
+
 # Changelog -- bugfixes and enhancements
 
 There is one logistical issue with a ready-to-fork template theme like academic pages that makes it a little tricky to get bug fixes and updates to the core theme. If you fork this repository, customize it, then pull again, you'll probably get merge conflicts. If you want to save your various .yml configuration files and markdown files, you can delete the repository and fork it again. Or you can manually patch. 

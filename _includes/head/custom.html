@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="{{ "/assets/css/research-glance.css" | relative_url }}">
 {% endif %}
 
-{% if page.publication_archive or page.collection == 'publications' %}
+{% if page.publication_archive or page.talk_archive or page.collection == 'publications' or page.collection == 'talks' %}
 <link rel="stylesheet" href="{{ '/assets/css/publications.css' | relative_url }}">
 {% endif %}
 
