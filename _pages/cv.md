@@ -27,7 +27,7 @@ My education started with a degree in Pure Mathematics, then I specialized in Da
   * **Master of Science in Data Science** With a thesis on a novel variant of the Quantum Approximate Optimization Algorithm, under the supervision of Prof. Massimo Panella, at Sapienza University of Rome. My thesis was published [here](https://ieeexplore.ieee.org/document/10650075).
       - **Leonardo Labs Training camp** focusing on [Image Classification with Real-World Data Distributions](https://github.com/leonardoLavagna/Leonardo-Labs-Competition).
       - **AWS Training camp** focusing on High-performance cloud computing.
-   * **Pursuing a PhD in Information and Communication Technologies (ICT)** at the Department of Information Engineering, Electronics and Telecommunications (DIET) of Sapienza University of Rome in the NESYA multidisciplinary lab, under the supervision of Prof. Massimo Panella.
+   * **PhD in Information and Communication Technologies (ICT)** at the Department of Information Engineering, Electronics and Telecommunications (DIET) of Sapienza University of Rome in the NESYA multidisciplinary lab, under the supervision of Prof. Massimo Panella.
      - **Visiting [@CERN](https://en.wikipedia.org/wiki/CERN) (3 months)**. I have been associated with the [ATLAS experiment](https://en.wikipedia.org/wiki/ATLAS_experiment) and worked in the [Quantum Technology Initiative](https://quantum.cern/) to develop quantum-enhanced algorithms for experimental data analysis. 
 
 ## Foreign Languages
